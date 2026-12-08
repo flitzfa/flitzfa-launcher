@@ -64,7 +64,7 @@ pub async fn fetch_latest_release(
     let url = format!("https://api.github.com/repos/{repo}/releases/latest");
     let mut req = client
         .get(&url)
-        .header(USER_AGENT, "flitzfa-launcher/0.1.0")
+        .header(USER_AGENT, "flitzfa-launcher/0.1.1")
         .header("Accept", "application/vnd.github+json");
 
     if let Some(entry) = cache.repos.get(repo) {
@@ -73,69 +73,156 @@ pub async fn fetch_latest_release(
         }
     }
 
-    let resp = match req.send().await {
-        Ok(r) => r,
-        Err(e) => {
+    if let Ok(resp) = req.send().await {
+        if resp.status().as_u16() == 304 {
             if let Some(entry) = cache.repos.get(repo) {
                 return Ok(entry.release.clone());
             }
-            return Err(format!("Sin conexión a GitHub: {e}"));
         }
-    };
 
-    if resp.status().as_u16() == 304 {
-        if let Some(entry) = cache.repos.get(repo) {
-            return Ok(entry.release.clone());
+        if resp.status().is_success() {
+            let etag = resp
+                .headers()
+                .get(ETAG)
+                .and_then(|v| v.to_str().ok())
+                .map(|s| s.to_string());
+
+            if let Ok(gh) = resp.json::<GhRelease>().await {
+                let pattern_lower = asset_pattern.to_lowercase();
+                if let Some(asset) = gh
+                    .assets
+                    .iter()
+                    .find(|a| a.name.to_lowercase().contains(&pattern_lower))
+                    .or_else(|| gh.assets.first())
+                {
+                    let info = ReleaseInfo {
+                        tag_name: gh.tag_name.clone(),
+                        title: gh.name.unwrap_or_else(|| gh.tag_name.clone()),
+                        notes: gh.body.unwrap_or_default(),
+                        published_at: gh.published_at.unwrap_or_default(),
+                        html_url: gh.html_url,
+                        asset_name: asset.name.clone(),
+                        asset_url: asset.browser_download_url.clone(),
+                        asset_size: asset.size,
+                    };
+
+                    cache.repos.insert(
+                        repo.to_string(),
+                        CachedRelease {
+                            etag,
+                            release: info.clone(),
+                        },
+                    );
+                    return Ok(info);
+                }
+            }
         }
     }
 
-    if !resp.status().is_success() {
-        let code = resp.status().as_u16();
-        if let Some(entry) = cache.repos.get(repo) {
-            return Ok(entry.release.clone());
+    // Fallback: GitHub Web (zero API rate limit!)
+    match fetch_latest_release_via_web(client, repo, asset_pattern).await {
+        Ok(info) => {
+            cache.repos.insert(
+                repo.to_string(),
+                CachedRelease {
+                    etag: None,
+                    release: info.clone(),
+                },
+            );
+            Ok(info)
         }
-        return Err(format!("GitHub API HTTP {code} para {repo}"));
+        Err(web_err) => {
+            if let Some(entry) = cache.repos.get(repo) {
+                return Ok(entry.release.clone());
+            }
+            Err(web_err)
+        }
     }
+}
 
-    let etag = resp
-        .headers()
-        .get(ETAG)
-        .and_then(|v| v.to_str().ok())
-        .map(|s| s.to_string());
+async fn fetch_latest_release_via_web(
+    client: &reqwest::Client,
+    repo: &str,
+    asset_pattern: &str,
+) -> Result<ReleaseInfo, String> {
+    let no_redirect = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(15))
+        .user_agent("flitzfa-launcher/0.1.1")
+        .build()
+        .map_err(|e| format!("Error creando cliente web: {e}"))?;
 
-    let gh: GhRelease = resp
-        .json()
+    let latest_url = format!("https://github.com/{repo}/releases/latest");
+    let resp = no_redirect
+        .get(&latest_url)
+        .send()
         .await
-        .map_err(|e| format!("Error parseando release de {repo}: {e}"))?;
+        .map_err(|e| format!("Sin conexión a GitHub ({repo}): {e}"))?;
+
+    let location = resp
+        .headers()
+        .get("location")
+        .and_then(|v| v.to_str().ok())
+        .ok_or_else(|| format!("No se encontró release publicada en {repo}"))?;
+
+    let tag = location
+        .rsplit('/')
+        .next()
+        .filter(|s| !s.is_empty() && *s != "releases")
+        .ok_or_else(|| format!("Tag inválido en redirect de {repo}"))?
+        .to_string();
+
+    let expanded_url = format!("https://github.com/{repo}/releases/expanded_assets/{tag}");
+    let html = client
+        .get(&expanded_url)
+        .send()
+        .await
+        .map_err(|e| format!("Error leyendo assets de {repo}: {e}"))?
+        .text()
+        .await
+        .map_err(|e| format!("Error decodificando assets de {repo}: {e}"))?;
+
+    let prefix = format!("href=\"/{repo}/releases/download/");
+    let mut assets: Vec<(String, String)> = Vec::new();
+    let mut rest = html.as_str();
+    while let Some(idx) = rest.find(&prefix) {
+        let after = &rest[idx + 6..]; // skip `href="`
+        if let Some(end) = after.find('"') {
+            let rel_url = &after[..end];
+            if let Some(fname) = rel_url.rsplit('/').next() {
+                let full_url = format!("https://github.com{rel_url}");
+                assets.push((fname.to_string(), full_url));
+            }
+            rest = &after[end..];
+        } else {
+            break;
+        }
+    }
 
     let pattern_lower = asset_pattern.to_lowercase();
-    let asset = gh
-        .assets
+    let (asset_name, asset_url) = assets
         .iter()
-        .find(|a| a.name.to_lowercase().contains(&pattern_lower))
-        .or_else(|| gh.assets.first())
-        .ok_or_else(|| format!("La release {} de {repo} no tiene archivos adjuntos", gh.tag_name))?;
+        .find(|(name, _)| name.to_lowercase().contains(&pattern_lower))
+        .or_else(|| assets.first())
+        .cloned()
+        .ok_or_else(|| format!("La release {tag} de {repo} no tiene archivos adjuntos"))?;
 
-    let info = ReleaseInfo {
-        tag_name: gh.tag_name.clone(),
-        title: gh.name.unwrap_or_else(|| gh.tag_name.clone()),
-        notes: gh.body.unwrap_or_default(),
-        published_at: gh.published_at.unwrap_or_default(),
-        html_url: gh.html_url,
-        asset_name: asset.name.clone(),
-        asset_url: asset.browser_download_url.clone(),
-        asset_size: asset.size,
+    // Resolve exact asset size via HEAD (follows CDN redirect, zero API quota)
+    let asset_size = match client.head(&asset_url).send().await {
+        Ok(h) => h.content_length().unwrap_or(0),
+        Err(_) => 0,
     };
 
-    cache.repos.insert(
-        repo.to_string(),
-        CachedRelease {
-            etag,
-            release: info.clone(),
-        },
-    );
-
-    Ok(info)
+    Ok(ReleaseInfo {
+        tag_name: tag.clone(),
+        title: format!("{repo} {tag}"),
+        notes: format!("Release {tag} disponible para descargar desde GitHub."),
+        published_at: String::new(),
+        html_url: format!("https://github.com/{repo}/releases/tag/{tag}"),
+        asset_name,
+        asset_url,
+        asset_size,
+    })
 }
 
 fn parse_loose_semver(tag: &str) -> Option<Version> {

@@ -1,6 +1,6 @@
 [package]
 name = "flitzfa-launcher"
-version = "0.1.0"
+version = "0.1.1"
 description = "Flitzfa Launcher — Binary Telemetry hub for apps & updates"
 authors = ["flitzfa"]
 edition = "2021"
