@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLITZFA LAUNCHER</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles/binary-telemetry.css" />
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Custom Frameless Titlebar -->
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="titlebar-brand">
+        <div class="brand-mark"></div>
+        <span class="brand-title">FLITZFA LAUNCHER</span>
+      </div>
+      <div class="titlebar-center tabular">
+        <span id="frame-counter" class="frame-counter">F000/720</span>
+        <span id="catalog-source-label">CATÁLOGO · SINCRONIZANDO</span>
+      </div>
+      <div class="titlebar-controls">
+        <button id="btn-minimize" class="win-btn" title="Minimizar">—</button>
+        <button id="btn-maximize" class="win-btn" title="Maximizar">□</button>
+        <button id="btn-close" class="win-btn win-btn--close" title="Cerrar">×</button>
+      </div>
+    </header>
+
+    <!-- Top Perimeter Ruler -->
+    <div class="ruler-strip ruler-strip--top" aria-hidden="true"></div>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Rail -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="segmented-filter" role="tablist" aria-label="Filtrar por plataforma">
+            <button class="filter-tab is-active" data-filter="all" role="tab">Todos</button>
+            <button class="filter-tab" data-filter="windows" role="tab">Windows</button>
+            <button class="filter-tab" data-filter="android" role="tab">Android</button>
+          </div>
+        </div>
+
+        <div id="project-list" class="project-list" role="listbox" aria-label="Proyectos"></div>
+
+        <div class="sidebar-footer">
+          <div id="launcher-update-banner" class="launcher-update-banner">
+            <div id="launcher-update-title" class="launcher-update-title">Nueva versión del launcher</div>
+            <button id="btn-update-launcher" class="bt-btn bt-btn--primary bt-btn--compact">
+              Actualizar ahora
+            </button>
+          </div>
+          <button id="btn-refresh" class="bt-btn bt-btn--compact">
+            ↻ Sincronizar releases
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Detail Stage -->
+      <section class="stage">
+        <div class="stage-scroll">
+          <!-- 60 FPS Conformal / Spectral Visualizer -->
+          <div class="visualizer-card">
+            <canvas id="telemetry-canvas"></canvas>
+            <div class="visualizer-overlay">
+              <div class="visualizer-top tabular">
+                <span id="vis-code">SYS // --</span>
+                <span class="visualizer-formula">W = LOG(Z - P(T)) - LOG(Z + P(T))</span>
+              </div>
+              <div class="visualizer-bottom">
+                <h1 id="app-name" class="app-heading">CARGANDO...</h1>
+                <p id="app-tagline" class="app-tagline">Conectando con GitHub Releases...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Module (LED Segmented) -->
+          <div id="progress-module" class="progress-module">
+            <div class="progress-header tabular">
+              <span id="progress-phase" class="progress-phase">Descargando...</span>
+              <span id="progress-metrics" class="progress-metrics">0% · 0.0 MB/s</span>
+            </div>
+            <div id="led-meter" class="led-meter"></div>
+          </div>
+
+          <!-- Detail + Optional Android QR -->
+          <div id="detail-grid" class="detail-grid is-windows">
+            <div class="panel-module">
+              <p id="app-description" class="app-description"></p>
+
+              <div class="spec-row tabular">
+                <div class="spec-cell">
+                  <span class="spec-label">Plataforma</span>
+                  <span id="spec-platform" class="spec-value">—</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Instalada</span>
+                  <span id="spec-installed" class="spec-value">—</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Última versión</span>
+                  <span id="spec-latest" class="spec-value spec-value--accent">—</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Tamaño</span>
+                  <span id="spec-size" class="spec-value">—</span>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div id="action-bar" class="action-bar"></div>
+
+              <!-- Android ADB USB Panel -->
+              <div id="adb-module" class="adb-module" style="display: none;">
+                <div class="adb-header">
+                  <span class="adb-title">Instalación directa por USB (ADB)</span>
+                  <button id="btn-adb-refresh" class="bt-btn bt-btn--compact">↻ Detectar celular</button>
+                </div>
+                <div class="adb-row">
+                  <select id="adb-device-select" class="bt-select"></select>
+                  <button id="btn-adb-install" class="bt-btn">Instalar por USB</button>
+                </div>
+                <div id="adb-hint" class="adb-hint">
+                  Conectá tu Android con depuración USB activada para instalar el APK en un clic.
+                </div>
+              </div>
+            </div>
+
+            <!-- Android QR Panel -->
+            <div id="qr-card" class="qr-card" style="display: none;">
+              <div class="qr-frame">
+                <canvas id="qr-canvas" width="184" height="184"></canvas>
+              </div>
+              <div class="qr-caption">
+                Escaneá con la cámara del celular para descargar el APK directo desde GitHub.
+              </div>
+            </div>
+          </div>
+
+          <!-- Release Notes -->
+          <div class="notes-module">
+            <div class="notes-header tabular">
+              <span id="notes-title">Notas de la versión</span>
+              <span id="notes-date">—</span>
+            </div>
+            <div id="notes-body" class="notes-body">Sin notas disponibles.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Perimeter Ruler -->
+    <div class="ruler-strip ruler-strip--bottom" aria-hidden="true"></div>
+
+    <!-- Bottom Telemetry Status Bar -->
+    <footer class="statusbar tabular">
+      <div class="statusbar-left">
+        <span id="hex-telemetry" class="hex-telemetry" aria-hidden="true">
+          <span class="hex-byte">88</span>
+          <span class="hex-byte">BF</span>
+          <span class="hex-byte">89</span>
+          <span class="hex-byte">C1</span>
+        </span>
+        <button id="btn-open-root" class="status-link" title="Abrir carpeta de apps instaladas">
+          Carpeta de apps
+        </button>
+      </div>
+      <div class="statusbar-right">
+        <span id="launcher-version">v0.1.0</span>
+        <button id="btn-open-repo" class="status-link">GitHub</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

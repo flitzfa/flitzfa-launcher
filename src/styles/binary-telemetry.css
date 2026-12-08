@@ -1,0 +1,62 @@
+/* ==========================================================================
+   Binary Telemetry — Design Tokens (CSS)
+   Obsidian scientific HUD · 1px precision ticks · 0px sharp geometry · Spectral signals
+   ========================================================================== */
+
+:root {
+  /* Surfaces (90%+ of viewport stays pure black / near-black) */
+  --bt-void: #000000;
+  --bt-panel: #0a0a0c;
+  --bt-card: #101014;
+  --bt-control: #18181e;
+  --bt-control-hover: #24242c;
+
+  /* Technical Borders & Reticles */
+  --bt-border: #24242a;
+  --bt-tick: #484852;
+  --bt-border-strong: #70707c;
+  --bt-border-active: #f0f0f4;
+
+  /* Typography Ink */
+  --bt-text-primary: #f4f4f6;
+  --bt-text-secondary: #9a9aa6;
+  --bt-text-muted: #5c5c68;
+  --bt-text-disabled: #34343c;
+
+  /* Spectral Signal Palette (ONLY for active states, telemetry, waveforms, LEDs) */
+  --bt-red: #f03020;
+  --bt-orange: #f08000;
+  --bt-yellow: #f0d800;
+  --bt-green: #00e040;
+  --bt-cyan: #00ccf0;
+  --bt-cobalt: #2850f0;
+  --bt-violet: #9030f0;
+  --bt-magenta: #f038b0;
+
+  /* Semantic Aliases */
+  --bt-accent: var(--bt-cyan);
+  --bt-success: var(--bt-green);
+  --bt-warning: var(--bt-yellow);
+  --bt-danger: var(--bt-red);
+
+  /* Typography */
+  --bt-font-display: 'Silkscreen', 'JetBrains Mono', 'Cascadia Mono', monospace;
+  --bt-font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', monospace;
+
+  /* 4px / 8px Grid */
+  --bt-space-1: 4px;
+  --bt-space-2: 8px;
+  --bt-space-3: 12px;
+  --bt-space-4: 16px;
+  --bt-space-6: 24px;
+  --bt-space-8: 32px;
+
+  /* Sharp Geometry */
+  --bt-radius: 0px;
+  --bt-radius-micro: 2px;
+
+  /* Motion */
+  --bt-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --bt-dur-instant: 90ms;
+  --bt-dur-snappy: 140ms;
+}

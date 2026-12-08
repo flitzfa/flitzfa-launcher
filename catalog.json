@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "launcher_repo": "flitzfa/flitzfa-launcher",
+  "apps": [
+    {
+      "id": "kick-lite",
+      "name": "Kick-Lite",
+      "tagline": "Cliente liviano de Kick con mpv y chat animado",
+      "description": "Reproductor nativo de streams de Kick en Rust con motor mpv integrado, chat en vivo con emotes animados de 7TV y Kick, control de volumen con ruedita y consumo mínimo de RAM y CPU.",
+      "platform": "windows",
+      "repo": "flitzfa/kick-lite",
+      "asset_pattern": "KickLite-Portable.exe",
+      "install_type": "portable_exe",
+      "executable": "KickLite-Portable.exe",
+      "accent": "#00E040",
+      "code": "KL-01",
+      "waveform": "pulse"
+    },
+    {
+      "id": "syncjam",
+      "name": "SyncJam",
+      "tagline": "Salas P2P de música sincronizada y voz",
+      "description": "Escuchá música y hablá con tus amigos en salas P2P de baja latencia usando iroh. Captura audio de cualquier aplicación de Windows con sincronización en tiempo real y estética Binary Telemetry.",
+      "platform": "windows",
+      "repo": "flitzfa/syncjam",
+      "asset_pattern": "syncjam.exe",
+      "install_type": "portable_exe",
+      "executable": "syncjam.exe",
+      "accent": "#00CCF0",
+      "code": "SJ-02",
+      "waveform": "harmonic"
+    },
+    {
+      "id": "cliphy",
+      "name": "Cliphy",
+      "tagline": "Grabador y editor de clips de League of Legends",
+      "description": "Suite completa para grabar partidas de LoL automáticamente, mezclar pistas WASAPI separadas, generar subtítulos con Whisper, exportar en formato vertical 9:16 con HUD y diseñar miniaturas.",
+      "platform": "windows",
+      "repo": "flitzfa/cliphy",
+      "asset_pattern": "cliphy-portable.zip",
+      "install_type": "zip",
+      "executable": "cliphy/cliphy.exe",
+      "accent": "#F038B0",
+      "code": "CL-03",
+      "waveform": "spectral"
+    },
+    {
+      "id": "cruchigramma",
+      "name": "Cruchigramma",
+      "tagline": "Crucigrama diario y 13 juegos de letras y lógica",
+      "description": "App offline para Android con Crucigrama diario, modo infinito y un catálogo completo de 13 juegos diarios de letras, números y lógica con historial y estadísticas.",
+      "platform": "android",
+      "repo": "flitzfa/cruchigramma",
+      "asset_pattern": ".apk",
+      "install_type": "apk",
+      "executable": "",
+      "accent": "#F0D800",
+      "code": "CR-04",
+      "waveform": "matrix"
+    },
+    {
+      "id": "contapuntos",
+      "name": "Contapuntos",
+      "tagline": "Contador de puntos con cámara e IA (YOLO11)",
+      "description": "App para Android que usa visión por computadora en el dispositivo (YOLO11 + ONNX Runtime) para detectar y sumar puntos de dados y juegos de mesa en vivo desde la cámara.",
+      "platform": "android",
+      "repo": "flitzfa/contapuntos-app",
+      "asset_pattern": ".apk",
+      "install_type": "apk",
+      "executable": "",
+      "accent": "#F08000",
+      "code": "CP-05",
+      "waveform": "radar"
+    }
+  ]
+}
