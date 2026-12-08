@@ -9,6 +9,8 @@ Launcher de escritorio en **Tauri v2 (Rust + HTML/CSS/Canvas)** con estética **
 - **Cliphy** (Windows) — Grabador y editor de clips de League of Legends con audio WASAPI, Whisper y formato 9:16.
 - **Cruchigramma** (Android) — Crucigrama diario, modo infinito y 13 juegos de letras, números y lógica (QR + descarga APK + instalación USB por ADB).
 - **Contapuntos** (Android) — Contador de puntos con cámara e IA YOLO11/ONNX (QR + descarga APK + instalación USB por ADB).
+- **Avisador** (Windows) — Bot de WhatsApp portable en bandeja del sistema con comandos personalizados, stickers y avisos programados.
+- **QuickPad** (Windows) — Editor instantáneo en bandeja del sistema activado con doble Ctrl en el Explorador.
 
 ## Cómo agregar un proyecto nuevo
 

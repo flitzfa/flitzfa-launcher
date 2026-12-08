@@ -71,6 +71,34 @@
       "accent": "#F08000",
       "code": "CP-05",
       "waveform": "radar"
+    },
+    {
+      "id": "avisador",
+      "name": "Avisador",
+      "tagline": "Bot de WhatsApp portable para Windows con comandos y stickers",
+      "description": "Bot de WhatsApp de un solo archivo para Windows que vive en la bandeja del sistema. Vinculás tu cuenta por QR y responde automáticamente comandos como !sticker (imagen o video), comandos personalizados y avisos programados.",
+      "platform": "windows",
+      "repo": "flitzfa/avisador",
+      "asset_pattern": "Avisador.exe",
+      "install_type": "portable_exe",
+      "executable": "Avisador.exe",
+      "accent": "#9030F0",
+      "code": "AV-06",
+      "waveform": "pulse"
+    },
+    {
+      "id": "quickpad",
+      "name": "QuickPad",
+      "tagline": "Editor instantáneo en bandeja del sistema con doble Ctrl",
+      "description": "Editor de texto ultra-liviano para Windows 11 que vive en la bandeja del sistema (2-12 MB de RAM). Apuntás un archivo en el Explorador, apretás Ctrl dos veces y abrís vista previa/edición al instante para tocar .env, .json o configs sin abrir un editor pesado.",
+      "platform": "windows",
+      "repo": "flitzfa/quickpad",
+      "asset_pattern": "QuickPad.exe",
+      "install_type": "portable_exe",
+      "executable": "QuickPad.exe",
+      "accent": "#2850F0",
+      "code": "QP-07",
+      "waveform": "harmonic"
     }
   ]
 }
