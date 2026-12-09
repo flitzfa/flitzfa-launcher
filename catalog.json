@@ -99,6 +99,20 @@
       "accent": "#2850F0",
       "code": "QP-07",
       "waveform": "harmonic"
+    },
+    {
+      "id": "riftswitch",
+      "name": "Rift Switch",
+      "tagline": "Cambio de cuentas de Riot con un clic y stats de LoL",
+      "description": "Cambiador portable de cuentas de Riot Games para Windows. Cierra Riot, cambia la sesión cifrada con DPAPI en ~7 segundos y vuelve a abrir ya logueado sin escribir contraseñas, con rango, nivel y estadísticas de LoL.",
+      "platform": "windows",
+      "repo": "flitzfa/RiftSwitch",
+      "asset_pattern": "RiftSwitch.exe",
+      "install_type": "portable_exe",
+      "executable": "RiftSwitch.exe",
+      "accent": "#00CCF0",
+      "code": "RS-08",
+      "waveform": "spectral"
     }
   ]
 }

@@ -11,6 +11,7 @@ Launcher de escritorio en **Tauri v2 (Rust + HTML/CSS/Canvas)** con estética **
 - **Contapuntos** (Android) — Contador de puntos con cámara e IA YOLO11/ONNX (QR + descarga APK + instalación USB por ADB).
 - **Avisador** (Windows) — Bot de WhatsApp portable en bandeja del sistema con comandos personalizados, stickers y avisos programados.
 - **QuickPad** (Windows) — Editor instantáneo en bandeja del sistema activado con doble Ctrl en el Explorador.
+- **Rift Switch** (Windows) — Cambio de cuentas de Riot Games con un clic, sesiones cifradas con DPAPI y estadísticas de LoL.
 
 ## Cómo agregar un proyecto nuevo
 
